@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in the backend behaves incorrectly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Do not file security vulnerabilities here**; follow [SECURITY.md](https://github.com/Remitpulse/backend/blob/main/SECURITY.md) instead.
+        Never paste secret keys, `CASINO_TESTNET_TREASURY_SECRET`, `CASINO_ADMIN_TOKEN` or session cookies.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Ledger / balances
+        - Testnet deposit
+        - Testnet withdrawal
+        - Treasury reconciliation / operator report
+        - Passkeys / session recovery
+        - Ledger backup / restore
+        - Demo client (games, sportsbook)
+        - Build, CI or tooling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the action you sent and the response or error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npm start
+        2. POST /game {"action": "..."}
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: hash
+    attributes:
+      label: Testnet transaction hash (if any)
+      description: A Stellar Testnet hash helps us check the transfer on Horizon.
+  - type: input
+    id: version
+    attributes:
+      label: Commit or branch
+      placeholder: main @ abc1234
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: text

@@ -4,6 +4,19 @@ import { atomic, db, player, record } from './store.ts'
 import { parseXlm, STROOPS, xlm } from './money.ts'
 import type { Command } from './game.ts'
 
+/**
+ * Native XLM deposits and withdrawals against Stellar Testnet.
+ *
+ * - Deposits: `deposit-prepare` stores an unsigned payment intent; the user's
+ *   wallet signs it; `deposit-submit` checks the signature and submits, and the
+ *   ledger is credited once per transaction hash (`creditDeposit`).
+ * - Withdrawals: the treasury signs a payment, and the amount is reserved
+ *   (debited) in the same transaction that records the envelope, before it
+ *   is submitted. Retries resubmit that stored envelope; a confirmed receipt
+ *   closes the reserve and a failed one returns it.
+ * - Reconciliation: `reconcileTestnetTransfer` applies a Horizon outcome to a
+ *   recorded transfer for operators recovering from interruptions.
+ */
 const horizon = new Horizon.Server('https://horizon-testnet.stellar.org')
 horizon.httpClient.defaults.timeout = 8000
 const options = { fee: BASE_FEE, networkPassphrase: Networks.TESTNET }
@@ -28,6 +41,7 @@ function transaction(xdr: string) {
   return tx
 }
 
+/** Returns the envelope's `maxTime` in milliseconds, or `null` if it has none or cannot be read. */
 export function transferExpiry(envelope: string) {
   try {
     const tx = transaction(envelope)
@@ -41,6 +55,7 @@ export function transferExpiry(envelope: string) {
   return null
 }
 
+/** Looks up a transaction on Horizon: `confirmed`, `failed`, or `not-found` (no receipt yet). */
 export async function testnetTransferStatus(hash: string) {
   try {
     const receipt = await horizon.transactions().transaction(hash).call()
@@ -57,6 +72,11 @@ export async function testnetTransferStatus(hash: string) {
   }
 }
 
+/**
+ * Resolves a signed envelope to a final outcome. An existing receipt wins.
+ * Without one, an expired envelope reports `expired`; otherwise the same
+ * envelope is (re)submitted, so retries can never create a second payment.
+ */
 export async function settleTestnetEnvelope(xdr: string, hash: string, lookup = testnetTransferStatus) {
   const receipt = await lookup(hash)
   if (receipt.status !== 'not-found') return receipt.status
@@ -67,6 +87,7 @@ export async function settleTestnetEnvelope(xdr: string, hash: string, lookup = 
   return 'confirmed'
 }
 
+/** Reads a wallet's native balance in stroops; an unfunded account reports `funded: false`. */
 export async function walletBalance(wallet: unknown) {
   if (typeof wallet !== 'string' || !StrKey.isValidEd25519PublicKey(wallet)) {
     throw new Error('Connect a Stellar Testnet wallet.')
@@ -83,6 +104,7 @@ export async function walletBalance(wallet: unknown) {
   }
 }
 
+/** Handles the player's wallet commands: deposit prepare/submit/retry and withdraw/withdraw-retry. */
 export async function payment(id: string, input: Command) {
   const key = treasury()
   const state = player(id)!
@@ -211,6 +233,7 @@ export async function payment(id: string, input: Command) {
   return { message: 'Testnet withdrawal confirmed.', hash: transfer.hash }
 }
 
+/** Credits a deposit's amount once; returns `false` if this hash was already credited. */
 function creditDeposit(intent: Deposit) {
   return atomic(() => {
     const credited = db().prepare('UPDATE deposit SET credited = 1 WHERE hash = ? AND credited = 0').run(intent.hash)
@@ -222,6 +245,7 @@ function creditDeposit(intent: Deposit) {
   })
 }
 
+/** Closes a pending withdrawal without another debit; returns `false` if already closed. */
 function confirmWithdrawal(transfer: Transfer) {
   return atomic(() => {
     const confirmed = db().prepare('UPDATE withdrawal SET pending = 0 WHERE hash = ? AND pending = 1').run(transfer.hash)
@@ -231,6 +255,7 @@ function confirmWithdrawal(transfer: Transfer) {
   })
 }
 
+/** Closes a failed withdrawal and returns its reserve once; returns `false` if already closed. */
 function releaseFailedWithdrawal(transfer: Transfer) {
   return atomic(() => {
     const released = db().prepare('UPDATE withdrawal SET pending = 0 WHERE hash = ? AND pending = 1').run(transfer.hash)
@@ -246,6 +271,10 @@ function markFailedDeposit(hash: string) {
   return db().prepare('INSERT OR IGNORE INTO failed_deposit VALUES (?, ?)').run(hash, new Date().toISOString()).changes > 0
 }
 
+/**
+ * Operator recovery: applies the Horizon outcome for a recorded deposit or
+ * withdrawal. Idempotent, and refuses to act without a definitive receipt.
+ */
 export async function reconcileTestnetTransfer(hash: string, lookup = testnetTransferStatus) {
   const deposit = db().prepare(
     'SELECT deposit.* FROM deposit JOIN signed_deposit USING (hash) WHERE hash = ?',
@@ -272,6 +301,7 @@ export async function reconcileTestnetTransfer(hash: string, lookup = testnetTra
   return { message: changed ? 'Confirmed transfer reconciled.' : 'The transfer is already reconciled.' }
 }
 
+/** The treasury's native balance in stroops, or `null` when no treasury is configured. */
 export async function treasuryBalance() {
   if (!process.env.CASINO_TESTNET_TREASURY_SECRET) return null
   const account = await horizon.loadAccount(treasury().publicKey())
