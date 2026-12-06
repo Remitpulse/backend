@@ -10,7 +10,8 @@
     "start": "node --env-file-if-exists=.env casino/server.ts",
     "ledger:backup": "node --env-file-if-exists=.env casino/backup.ts",
     "test": "node --test casino/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=casino/*.test.ts --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info casino/*.test.ts"
   },
   "dependencies": {
     "@simplewebauthn/server": "^14.1.0",
