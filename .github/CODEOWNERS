@@ -1,0 +1,10 @@
+# Default reviewers for every change. GitHub requests a review from these
+# owners automatically when a pull request touches matching paths.
+* @Mosimi25
+
+# Ledger, money and Stellar settlement code needs a maintainer review.
+/casino/store.ts    @Mosimi25
+/casino/money.ts    @Mosimi25
+/casino/stellar.ts  @Mosimi25
+/casino/backup.ts   @Mosimi25
+/.github/           @Mosimi25

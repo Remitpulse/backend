@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose an improvement to the ledger, settlement service or demo client
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or hard to do today? Who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you want. Mention any API, schema or configuration changes.
+    validations:
+      required: true
+  - type: textarea
+    id: ledger
+    attributes:
+      label: Ledger impact
+      description: Does this change balances, entries, deposits, withdrawals or reconciliation? How do integer stroops and idempotent credits stay true?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to work on this (see CONTRIBUTING.md)
