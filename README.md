@@ -3,16 +3,16 @@
 [![CI](https://github.com/Remitpulse/backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Remitpulse/backend/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A Stellar payments ledger and settlement service. It keeps an exact, auditable
-XLM ledger in SQLite and settles native XLM deposits and withdrawals against
-Stellar Testnet, with treasury reconciliation and passkey account recovery.
+RemitPulse is a Stellar Testnet casino and sportsbook demo. Its backend is an
+exact-stroop XLM ledger and settlement service whose reusable parts (ledger,
+deposit/withdrawal flow, treasury reconciliation, passkey recovery) are
+documented below.
 
 > [!IMPORTANT]
 > **Stellar Testnet only. No real-money wagering.** This service connects only
 > to Stellar Testnet and never handles Mainnet funds. The bundled games and
 > sportsbook are a demo client that uses simulated XLM, which has no value and
-> cannot be withdrawn. Real-money operation is out of scope; see
-> [Mainnet launch readiness](docs/mainnet-launch-readiness.md).
+> cannot be withdrawn. The project has no plans for real-money operation.
 
 - [Architecture and ledger invariants](docs/ARCHITECTURE.md)
 - [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
@@ -196,10 +196,7 @@ The private backend stores the ledger on the `casino-ledger` volume.
 On a remote host, forward HTTPS requests to `127.0.0.1:3000`. Set
 `CASINO_PUBLIC_ORIGIN` without a trailing slash and `CASINO_SECURE_COOKIE=1` in
 the backend checkout's `.env`. Keep Testnet signing secrets outside Git. Back up
-the database using SQLite-aware tools. Real-money authorization and
-jurisdiction checks are outside this project's scope; see
-[Mainnet launch readiness](docs/mainnet-launch-readiness.md) for the current
-release decision.
+the database using SQLite-aware tools.
 
 ## Demo client: games and sportsbook
 
