@@ -5,8 +5,15 @@ import { DatabaseSync } from 'node:sqlite'
 import type { CasinoState, Entry } from './catalog.ts'
 import { STROOPS } from './money.ts'
 
+/**
+ * SQLite ledger. All balances and entry amounts are INTEGER stroops in STRICT
+ * tables, read back as `bigint`. `CHECK` constraints keep balances
+ * non-negative, and the `treasury_pending` index allows only one pending
+ * withdrawal at a time.
+ */
 let connection: DatabaseSync | undefined
 
+/** Opens (once) and migrates the ledger at `$CASINO_DATA_DIR/ledger.sqlite`. */
 export function db() {
   if (connection) return connection
   const directory = resolve(process.env.CASINO_DATA_DIR || '.casino-data')
@@ -69,6 +76,10 @@ export function db() {
   return database
 }
 
+/**
+ * Runs `action` inside a `BEGIN IMMEDIATE` transaction, committing on return
+ * and rolling back on throw. Every balance change must go through this.
+ */
 export function atomic<T>(action: () => T): T {
   const database = db()
   database.exec('BEGIN IMMEDIATE')
@@ -82,6 +93,7 @@ export function atomic<T>(action: () => T): T {
   }
 }
 
+/** Appends an audit entry for a balance movement. Call inside `atomic` with the balance update. */
 export function record(player: string, kind: string, amount: bigint, detail: string, game: string | null = null) {
   const entry = randomUUID()
   db()
@@ -90,6 +102,7 @@ export function record(player: string, kind: string, amount: bigint, detail: str
   return entry
 }
 
+/** Creates a player with the simulated 1,000 XLM demo grant and its ledger entry. */
 export function createPlayer(id: string) {
   atomic(() => {
     const bonus = 1000n * STROOPS
@@ -107,12 +120,14 @@ export type Player = {
   stake: string | null
   picks: string | null
 }
+/** Reads a player's row with integer columns as `bigint`. */
 export function player(id: string): Player | undefined {
   const statement = db().prepare('SELECT * FROM player WHERE id = ?')
   statement.setReadBigInts(true)
   return statement.get(id) as Player | undefined
 }
 
+/** Mines payout for `count` safe picks with a 1% house edge, in integer stroops. */
 export function minesPayout(stake: bigint, count: number, mines = 3) {
   let numerator = stake * 99n
   let denominator = 100n
@@ -123,6 +138,7 @@ export function minesPayout(stake: bigint, count: number, mines = 3) {
   return numerator / denominator
 }
 
+/** Builds the client-facing state: balances, recent entries, open round and transfer history. */
 export function snapshot(id: string): CasinoState {
   const state = player(id)!
   const entries = db()
