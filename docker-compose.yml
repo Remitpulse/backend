@@ -1,34 +1,38 @@
+version: "3.9"
+
 services:
-  casino:
+  api:
     build: .
-    environment:
-      CASINO_PUBLIC_ORIGIN: "${CASINO_PUBLIC_ORIGIN:-http://localhost:3000}"
-      CASINO_SECURE_COOKIE: "${CASINO_SECURE_COOKIE:-0}"
-      CASINO_TESTNET_TREASURY_SECRET: "${CASINO_TESTNET_TREASURY_SECRET:-}"
-      CASINO_ADMIN_TOKEN: "${CASINO_ADMIN_TOKEN:-}"
-    volumes:
-      - casino-ledger:/data
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4010/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
-  frontend:
-    build: ../frontend
-    environment:
-      CASINO_BACKEND_URL: http://casino:4010
-      CASINO_PUBLIC_ORIGIN: "${CASINO_PUBLIC_ORIGIN:-http://localhost:3000}"
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
+    environment:
+      DATABASE_URL:         ${DATABASE_URL}
+      SUPABASE_URL:         ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      STELLAR_NETWORK:      ${STELLAR_NETWORK:-testnet}
+      STELLAR_HORIZON_URL:  ${STELLAR_HORIZON_URL:-https://horizon-testnet.stellar.org}
+      ADMIN_API_KEY:        ${ADMIN_API_KEY}
+      SENTRY_DSN:           ${SENTRY_DSN:-}
+      ALLOWED_ORIGINS:      ${ALLOWED_ORIGINS:-http://localhost:5173}
     depends_on:
-      casino:
+      postgres:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
     restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER:     atrium
+      POSTGRES_PASSWORD: atrium
+      POSTGRES_DB:       remitpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "atrium"]
+      interval: 10s
+      retries: 5
+
 volumes:
-  casino-ledger:
+  postgres_data:
