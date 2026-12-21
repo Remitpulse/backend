@@ -3,11 +3,11 @@
 ## Setup
 
 ```bash
-pnpm install
+npm install --legacy-peer-deps
 cp .env.example .env
 docker compose up postgres -d   # local postgres
-pnpm drizzle-kit migrate
-pnpm dev
+npm run db:migrate
+npm run dev
 ```
 
 ## Branch strategy
@@ -15,16 +15,15 @@ pnpm dev
 | Branch | Purpose |
 |--------|---------|
 | `main` | Production |
-| `dev`  | Staging / integration |
-| `feat/*` | Feature branches — PR to dev |
-| `fix/*`  | Bug fixes — PR to dev |
+| `feat/*` | Feature branches — PR to main |
+| `fix/*`  | Bug fixes — PR to main |
 
 ## Testing
 
 ```bash
-pnpm test              # all tests
-pnpm test --watch      # watch mode
-pnpm test src/routes   # specific folder
+npm test              # all tests
+npx vitest           # watch mode
+npx vitest run src/routes   # specific folder
 ```
 
 ## Adding a new route

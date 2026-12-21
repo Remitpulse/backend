@@ -22,15 +22,15 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER:     atrium
-      POSTGRES_PASSWORD: atrium
+      POSTGRES_USER:     remitpulse
+      POSTGRES_PASSWORD: remitpulse
       POSTGRES_DB:       remitpulse
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "atrium"]
+      test: ["CMD", "pg_isready", "-U", "remitpulse"]
       interval: 10s
       retries: 5
 

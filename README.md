@@ -2,7 +2,7 @@
   <h1>⬡ Remitpulse — Backend</h1>
   <p><strong>Express API server for the Remitpulse knowledge vault marketplace</strong></p>
   <p>
-    <a href="https://github.com/bolu26/Remitpulse-backend/actions"><img src="https://github.com/bolu26/Remitpulse-backend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/Remitpulse/backend/actions"><img src="https://github.com/Remitpulse/backend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <img src="https://img.shields.io/badge/Node.js-20-green" alt="Node.js">
     <img src="https://img.shields.io/badge/TypeScript-5-blue" alt="TypeScript">
     <img src="https://img.shields.io/badge/Stellar-x402-7D00FF" alt="Stellar">
@@ -62,24 +62,24 @@ Remitpulse-backend is the Express.js API powering the Remitpulse marketplace. It
 ## Quick start
 
 ```bash
-git clone https://github.com/bolu26/Remitpulse-backend
-cd Remitpulse-backend
-pnpm install
+git clone https://github.com/Remitpulse/backend
+cd backend
+npm install --legacy-peer-deps
 
 cp .env.example .env
-# Fill in DATABASE_URL, SUPABASE_*, STELLAR_*, ADMIN_API_KEY
+# Fill in the required values listed in .env.example
 
 # Run database migrations
-pnpm drizzle-kit migrate
+npm run db:migrate
 
 # Start dev server (hot reload)
-pnpm dev
+npm run dev
 
 # Run tests
-pnpm test
+npm test
 
 # Production build
-pnpm build && pnpm start
+npm run build && npm start
 ```
 
 ## Docker (recommended for production)
@@ -99,21 +99,26 @@ Full OpenAPI spec at `/docs` when running.
 
 | Method | Route | Auth | Description |
 |---|---|---|---|
-| `GET` | `/health` | — | Liveness + readiness |
-| `GET` | `/metrics` | — | Prometheus metrics |
+| `GET` | `/health, /health/ready` | — | Health checks |
+| `GET` | `/metrics` | Metrics token if set | Prometheus metrics |
 | `GET` | `/resources` | — | Browse catalog |
 | `POST` | `/resources` | API key | Publish resource |
-| `GET` | `/resources/:id` | x402 | Download/access (paywall) |
-| `PATCH` | `/resources/:id/price` | API key | Update price |
-| `POST` | `/resources/:id/register` | API key | Register on-chain |
-| `POST` | `/resources/:id/delist` | API key | Delist resource |
-| `GET` | `/publishers/:id` | — | Publisher profile |
-| `POST` | `/verify` | — | Verify x402 payment |
-| `GET` | `/payments` | — | Purchase history |
-| `GET` | `/registry/status` | — | On-chain registry stats |
-| `GET` | `/admin/stats` | Admin key | Platform metrics |
+| `GET` | `/resources/:id` | x402 | Access (paywall) |
+| `GET` | `/resources/:id/meta` | — | Resource details |
+| `DELETE` | `/resources/:id` | API key + signature | Delist resource |
+| `GET / POST` | `/resources/:id/register/prepare, /register` | API key | Register on-chain |
+| `POST` | `/resources/:id/price/prepare, /price` | API key | Update price |
+| `POST` | `/resources/:id/ownership/prepare, /ownership` | API key | Transfer ownership |
+| `POST` | `/publishers` | — | Register publisher |
+| `GET` | `/publishers/me` | API key | Own profile |
+| `GET` | `/publishers/leaderboard` | — | Top publishers |
+| `GET` | `/payments/:id/receipt` | — | Payment receipt |
+| `GET` | `/buyers/:address/payments` | — | Buyer history |
+| `POST` | `/verify-content` | — | Content verification |
+| `GET` | `/agent/status` | — | Agent status |
+| `GET` | `/registry/status` | — | Registry status |
+| `GET` | `/admin/stats, /admin/audit` | Admin key | Stats and audit log |
 | `POST` | `/admin/delist/:id` | Admin key | Force delist |
-| `GET` | `/admin/audit` | Admin key | Payment audit log |
 | `GET` | `/docs` | — | Swagger UI |
 
 ## Environment variables
@@ -122,23 +127,14 @@ See [`.env.example`](./.env.example) for the full list and descriptions.
 
 ## Workflow / CI
 
-```
-Push to feat/* ──► CI (typecheck + test + docker build)
-                         │
-Merge to dev   ──► CI + staging deploy
-                         │
-Merge to main  ──► CI + Docker push to GHCR + production deploy
-```
-
-Configure these GitHub secrets for CD to work:
-- `DEPLOY_WEBHOOK_URL` — your Railway/Render deploy hook URL
+Pull requests to `main` run a type check, tests, a build and a dependency scan.
 
 ## Repo siblings
 
 | Repo | Description |
 |---|---|
-| [Remitpulse-frontend](https://github.com/bolu26/Remitpulse-frontend) | React UI |
-| [Remitpulse-contracts](https://github.com/bolu26/Remitpulse-contracts) | Soroban contracts |
+| [Remitpulse-frontend](https://github.com/Remitpulse/frontend) | React UI |
+| [Remitpulse-contracts](https://github.com/Remitpulse/contracts) | Soroban contracts |
 
 ## License
 
