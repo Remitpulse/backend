@@ -24,3 +24,4 @@ describe("overallReadinessStatus", () => {
     ).toBe("error");
   });
 });
+

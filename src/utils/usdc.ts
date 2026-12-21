@@ -36,3 +36,4 @@ export function stroopsToUsdc(stroops: bigint): string {
 
   return fractionStr.length > 0 ? `${whole}.${fractionStr}` : `${whole}`;
 }
+

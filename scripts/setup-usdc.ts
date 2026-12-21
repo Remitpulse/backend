@@ -96,3 +96,4 @@ Once you acquire testnet USDC, the verification flow will work end-to-end.
 }
 
 main().catch(console.error);
+

@@ -41,3 +41,4 @@ export async function deleteFile(storagePath: string): Promise<void> {
   const { error } = await supabase.storage.from(bucket).remove([storagePath]);
   if (error) throw new Error(`Delete failed: ${error.message}`);
 }
+

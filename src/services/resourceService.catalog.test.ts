@@ -104,3 +104,4 @@ describe("resourceService catalog filters", () => {
     expect(rows.map((row) => row.id)).toEqual(["r1", "r3"]);
   });
 });
+

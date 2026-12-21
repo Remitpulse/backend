@@ -87,3 +87,4 @@ describe("resourceService read cache (#115)", () => {
     expect(selectCount).toBe(2); // cache was busted, DB queried again
   });
 });
+

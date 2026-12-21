@@ -70,3 +70,4 @@ describe("hashLinkResource (issue #13)", () => {
     expect(hashLinkResource(url, "Title A")).not.toBe(hashLinkResource(url, "Title B"));
   });
 });
+

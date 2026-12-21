@@ -114,3 +114,4 @@ describe("listCatalog verificationStatus filter (#204)", () => {
     expect(result.map((r) => r.id)).toEqual(["rejected-1"]);
   });
 });
+

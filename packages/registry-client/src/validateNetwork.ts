@@ -176,3 +176,4 @@ export function applyNetworkEnvDefaults(env: NodeJS.ProcessEnv): NodeJS.ProcessE
     USDC_CONTRACT_ID: env.USDC_CONTRACT_ID ?? preset.usdcSacContractId,
   };
 }
+

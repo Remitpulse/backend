@@ -138,4 +138,4 @@ Pull requests to `main` run a type check, tests, a build and a dependency scan.
 
 ## License
 
-MIT © 2025 bolu26
+MIT © 2025 Remitpulse

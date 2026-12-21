@@ -160,3 +160,4 @@ describe("requestSignatureAuth disabled", () => {
     expect(next).toHaveBeenCalledOnce();
   });
 });
+

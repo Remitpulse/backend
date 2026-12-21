@@ -304,3 +304,4 @@ describe("GET /resources catalog API — sorting (#163)", () => {
     expect(mockListCatalog).not.toHaveBeenCalled();
   });
 });
+

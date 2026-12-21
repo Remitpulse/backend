@@ -112,3 +112,4 @@ describe("GET /resources catalog API — resourceType filter (#161)", () => {
     expect(mockListCatalog.mock.calls[0][0].resourceType).toBeUndefined();
   });
 });
+

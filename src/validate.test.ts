@@ -105,3 +105,4 @@ describe("request schemas", () => {
     expect(catalogQuerySchema.safeParse({ offset: "-1" }).success).toBe(false);
   });
 });
+

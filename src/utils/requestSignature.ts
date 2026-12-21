@@ -95,3 +95,4 @@ export function isTimestampWithinSkew(
   const requestMs = timestampSeconds * 1000;
   return Math.abs(nowMs - requestMs) <= maxSkewMs;
 }
+

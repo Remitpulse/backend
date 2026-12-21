@@ -42,3 +42,4 @@ export const publishWalletRateLimit: RequestHandler = createWalletRateLimiter(
   (req) => req.publisher?.walletAddress,
   "publish_wallet",
 );
+

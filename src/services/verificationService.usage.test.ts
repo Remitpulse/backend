@@ -73,3 +73,4 @@ describe("checkOriginality token usage", () => {
     expect(result.usage.estimatedCostUsd).toBe(0);
   });
 });
+

@@ -44,3 +44,4 @@ function normalizeUrl(raw: string): string {
   sorted.forEach(([k, v]) => u.searchParams.append(k, v));
   return u.toString();
 }
+

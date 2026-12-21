@@ -62,3 +62,4 @@ export class CircuitBreaker {
 
   getState(): State { return this.state; }
 }
+

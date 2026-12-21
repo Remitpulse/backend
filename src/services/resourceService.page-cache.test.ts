@@ -104,3 +104,4 @@ describe("catalog per-filter response cache (#316)", () => {
     expect(selectCount).toBe(2); // re-queried after invalidation
   });
 });
+

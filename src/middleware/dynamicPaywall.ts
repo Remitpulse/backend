@@ -139,3 +139,4 @@ export async function dynamicPaywall(req: Request, res: Response, next: NextFunc
 
   return mw(req, res, next);
 }
+

@@ -78,3 +78,4 @@ export function initSentry(): void {
 export function captureServerException(err: unknown): void {
   Sentry.captureException(err);
 }
+

@@ -227,3 +227,4 @@ describe("dynamicPaywall middleware", () => {
     expect(next).toHaveBeenCalled();
   });
 });
+

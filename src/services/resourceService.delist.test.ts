@@ -94,3 +94,4 @@ describe("delistResource on-chain sync (#218)", () => {
     expect(injected).toHaveBeenCalledWith("r4");
   });
 });
+

@@ -95,3 +95,4 @@ describe("applyNetworkEnvDefaults", () => {
     expect(env.SOROBAN_RPC_URL).toBe("https://soroban.stellar.org");
   });
 });
+

@@ -55,3 +55,4 @@ export function emit(targets: Target[], event: WebhookEvent, data: Record<string
   const payload: WebhookPayload = { event, timestamp: new Date().toISOString(), data };
   targets.forEach((t) => deliver(t, payload));
 }
+

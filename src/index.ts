@@ -99,3 +99,4 @@ process.on("uncaughtException", (err) => {
   rootLogger.error({ event: "uncaught_exception", err }, "uncaught exception");
   captureServerException(err);
 });
+

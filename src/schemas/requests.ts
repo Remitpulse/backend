@@ -104,3 +104,4 @@ export const catalogQuerySchema = z
       path: ["minPrice"],
     },
   );
+

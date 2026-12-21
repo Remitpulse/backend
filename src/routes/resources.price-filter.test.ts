@@ -159,3 +159,4 @@ describe("GET /resources catalog API — price-range query params (#159)", () =>
     expect(mockListCatalog).not.toHaveBeenCalled();
   });
 });
+

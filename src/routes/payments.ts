@@ -49,3 +49,4 @@ router.get("/buyers/:address/payments", async (req, res) => {
 });
 
 export default router;
+

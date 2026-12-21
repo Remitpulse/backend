@@ -221,3 +221,4 @@ export class Client extends ContractClient {
     transfer_ownership: this.txFromJSON<Result<void>>,
   };
 }
+
