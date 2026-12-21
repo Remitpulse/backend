@@ -16,6 +16,7 @@ export const rootLogger: Logger = pino({
 type RequestContext = {
   requestId: string;
   log: Logger;
+  verifiedPaymentPayer?: string;
 };
 
 const requestContext = new AsyncLocalStorage<RequestContext>();
@@ -27,6 +28,15 @@ export function getLogger(): Logger {
 
 export function getRequestId(): string | undefined {
   return requestContext.getStore()?.requestId;
+}
+
+export function setVerifiedPaymentPayer(payer: string): void {
+  const context = requestContext.getStore();
+  if (context) context.verifiedPaymentPayer = payer;
+}
+
+export function getVerifiedPaymentPayer(): string | undefined {
+  return requestContext.getStore()?.verifiedPaymentPayer;
 }
 
 export function runWithRequestContext<T>(requestId: string, fn: () => T): T {
