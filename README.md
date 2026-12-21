@@ -149,6 +149,8 @@ Pull requests to `main` run a type check, tests, a build and a dependency scan.
 | [Remitpulse-contracts](https://github.com/Remitpulse/contracts) | Soroban contracts |
 | [Remitpulse-deploy](https://github.com/Remitpulse/deploy) | Deployment runbook and scripts |
 
-## License
+## Attribution and license
 
-MIT © 2025 Remitpulse
+This repository builds on [AtriumMind’s backend](https://github.com/AtriumMind/AtriumMind-backend), credited to [bolu26](https://github.com/bolu26). The [Remitpulse import commit](https://github.com/Remitpulse/backend/commit/30686b7a1331c17f444dcb80ba0b35637360214f) records the source replacement and rename. Later Remitpulse work includes Testnet registration and receipt fixes, browser download filename handling, and fresh database migration checks.
+
+AtriumMind’s README declares MIT and credits bolu26. The [LICENSE](./LICENSE) preserves that attribution alongside the existing Remitpulse notice.
