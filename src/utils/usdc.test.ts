@@ -69,3 +69,4 @@ describe("stroopsToUsdc", () => {
     expect(() => stroopsToUsdc(-1n)).toThrow(/non-negative/);
   });
 });
+

@@ -109,3 +109,4 @@ describe("catalog search", () => {
     expect(result).toHaveLength(0);
   });
 });
+

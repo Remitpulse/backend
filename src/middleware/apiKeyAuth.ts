@@ -35,3 +35,4 @@ export async function apiKeyAuth(req: Request, res: Response, next: NextFunction
   req.publisher = publisher;
   next();
 }
+

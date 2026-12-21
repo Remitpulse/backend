@@ -21,3 +21,4 @@ export function auditLogMiddleware(req: Request, res: Response, next: NextFuncti
   });
   next();
 }
+

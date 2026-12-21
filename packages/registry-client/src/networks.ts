@@ -83,3 +83,4 @@ export function resolveStellarNetwork(value: string | undefined): StellarDeploym
 export function getNetworkPreset(network: StellarDeploymentNetwork): NetworkPreset {
   return networks[network];
 }
+

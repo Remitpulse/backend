@@ -48,3 +48,4 @@ export const cacheMisses = new Counter({
   labelNames: ["cache"] as const,
   registers: [metricsRegistry],
 });
+

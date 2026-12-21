@@ -12,3 +12,4 @@ pool.query(fs.readFileSync('$f', 'utf8')).then(() => pool.end()).catch(e => { co
 " || true
 done
 echo "Migrations complete"
+

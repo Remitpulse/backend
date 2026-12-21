@@ -116,3 +116,4 @@ export function extractPayerFromPaymentHeader(req: Request): string | undefined 
   }
   return parsePayerFromXPayment(header).payer;
 }
+

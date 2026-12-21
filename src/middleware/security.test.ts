@@ -49,3 +49,4 @@ describe("securityHeaders", () => {
     expect(docs.headers["x-content-type-options"]).toBe("nosniff");
   });
 });
+

@@ -64,3 +64,4 @@ export function createCorsOptions(): CorsOptions {
 export function corsMiddleware() {
   return cors(createCorsOptions());
 }
+

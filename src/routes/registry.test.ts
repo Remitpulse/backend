@@ -125,3 +125,4 @@ describe("GET /registry/status — public registry metadata endpoint", () => {
     expect(res.body.resourceCount).toBe(0);
   });
 });
+

@@ -52,3 +52,4 @@ describe("lifecycle", () => {
     expect(resolved).toBe(true);
   });
 });
+

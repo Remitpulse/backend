@@ -71,3 +71,4 @@ describe("listCatalog resourceType filter (#161)", () => {
     expect(result.map((r) => r.id)).toEqual(["link-cheap"]);
   });
 });
+

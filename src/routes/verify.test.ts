@@ -237,3 +237,4 @@ describe("GET /agent/status — public agent stats endpoint", () => {
     expect(Array.isArray(res.body.recentActivity)).toBe(true);
   });
 });
+

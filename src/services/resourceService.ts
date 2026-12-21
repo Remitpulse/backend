@@ -472,3 +472,4 @@ export async function getVerificationDetails(resourceId: string) {
       : null,
   };
 }
+

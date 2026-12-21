@@ -12,3 +12,4 @@ export const sharedX402ResourceServer = new x402ResourceServer(facilitatorClient
   network,
   new ExactStellarScheme(),
 );
+

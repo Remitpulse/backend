@@ -45,3 +45,4 @@ describe("buildRegistrationFailureGuidance", () => {
     expect(g.nextSteps.some((s) => /funded|RPC/i.test(s))).toBe(true);
   });
 });
+

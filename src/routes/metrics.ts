@@ -24,3 +24,4 @@ metricsRouter.get("/metrics", async (req: Request, res: Response) => {
 });
 
 export default metricsRouter;
+

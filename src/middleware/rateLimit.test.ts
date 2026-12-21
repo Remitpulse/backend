@@ -194,3 +194,4 @@ describe("rate limiters", () => {
     await request(app).get("/").set("x-wallet", "wallet2").expect(200);
   });
 });
+

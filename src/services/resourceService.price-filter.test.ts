@@ -89,3 +89,4 @@ describe("listCatalog price-range filtering (#159)", () => {
     expect(rows.map((r) => r.id)).toEqual(["mid"]);
   });
 });
+

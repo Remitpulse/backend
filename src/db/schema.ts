@@ -119,3 +119,4 @@ export const payments = pgTable(
     payerAddressIdx: index("idx_payments_payer_address").on(table.payerAddress),
   }),
 );
+

@@ -10,3 +10,4 @@ export function requestDurationMiddleware(req: Request, res: Response, next: Nex
   });
   next();
 }
+

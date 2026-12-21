@@ -168,3 +168,4 @@ describe("resourceService Hashing and Price logic", () => {
     });
   });
 });
+

@@ -68,3 +68,4 @@ describe("MemorySlidingWindowStore", () => {
     expect((await store.consume("k", limit, windowMs)).allowed).toBe(true);
   });
 });
+

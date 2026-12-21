@@ -39,3 +39,4 @@ export function securityHeaders(): RequestHandler {
     crossOriginResourcePolicy: { policy: "cross-origin" },
   });
 }
+

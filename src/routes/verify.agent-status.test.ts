@@ -167,3 +167,4 @@ describe("GET /agent/status — batched resource title lookup (#286)", () => {
     expect(res.body.stats.totalVerifications).toBe(3);
   });
 });
+

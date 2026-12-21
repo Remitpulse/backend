@@ -48,3 +48,4 @@ export function startPoolMetrics(intervalMs = 30_000): void {
 export function stopPoolMetrics(): void {
   if (poolLogInterval) { clearInterval(poolLogInterval); poolLogInterval = undefined; }
 }
+
