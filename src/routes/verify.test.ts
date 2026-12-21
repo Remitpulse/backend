@@ -16,6 +16,11 @@ vi.mock("../config.js", () => ({
   },
 }));
 
+// Ownership rules are covered in middleware/verifyOwnership.test.ts.
+vi.mock("../middleware/verifyOwnership.js", () => ({
+  requireResourceOwner: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
 vi.mock("../services/verificationService.js", () => ({
   checkOriginality: mockCheckOriginality,
 }));

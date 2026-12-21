@@ -1000,7 +1000,7 @@ export const openApiSpec = {
                   content: { type: "string", description: "Text content to verify" },
                   resourceId: {
                     type: "string",
-                    description: "Optional — saves result to this resource",
+                    description: "Optional — saves result to this resource. Requires the owner's x-api-key.",
                   },
                 },
               },

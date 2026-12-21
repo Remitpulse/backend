@@ -386,7 +386,7 @@ export async function runE2E(): Promise<void> {
     const verifyBody = `${publishTitle}\n\n${publishDescription}\n\nSource URL: ${externalUrl}`;
     const verifyRes = await paidFetch(`${BASE_URL}/verify-content`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
       body: JSON.stringify({ content: verifyBody, resourceId: resource.id }),
     });
     if (!verifyRes.ok) {

@@ -13,6 +13,8 @@ import { verifyIpRateLimit, verifyWalletRateLimit } from "../middleware/rateLimi
 import { validate } from "../middleware/validate.js";
 import { verifyContentSchema } from "../schemas/requests.js";
 
+import { requireResourceOwner } from "../middleware/verifyOwnership.js";
+
 const router: RouterType = Router();
 
 const verifyRoutes: RoutesConfig = {
@@ -33,6 +35,7 @@ const verifyPaywall = paymentMiddleware(verifyRoutes, sharedX402ResourceServer);
 router.post(
   "/verify-content",
   verifyIpRateLimit,
+  requireResourceOwner,
   verifyPaywall,
   verifyWalletRateLimit,
   validate(verifyContentSchema),
