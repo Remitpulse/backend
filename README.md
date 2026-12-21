@@ -24,6 +24,18 @@ Remitpulse-backend is the Express.js API powering the Remitpulse marketplace. It
 - **Admin panel** — protected stats, force-delist, payment audit
 - **Webhook delivery** — HMAC-signed event fanout to publisher endpoints
 
+## Verified Testnet flow
+
+Open the [live Remitpulse Testnet app](https://remitpulse-testnet.vercel.app/) with Freighter set to **Test Net**. The test published `stellar-fee-reference.txt`, verified the listing, registered it on Soroban with the creator’s Freighter wallet, and bought it with a separate Freighter wallet for **0.05 Testnet USDC**.
+
+| Step | Public evidence |
+|---|---|
+| Paid AI verification | [Stellar Testnet transaction](https://stellar.expert/explorer/testnet/tx/aa1b1a2e0f9b4f16397bb628b0a580742df62b0aacb4dac8a7b6b3105f043dc5) |
+| Freighter-signed resource registration | [Stellar Testnet transaction](https://stellar.expert/explorer/testnet/tx/b976d0cadbaa135501ad23835be680d14622b06b84feea7f71861f22efd417ef) |
+| Repeat Freighter purchase after the filename fix | [Payment receipt](https://remitpulse-testnet-api.onrender.com/payments/tolisqayg7utqjylkpviyh3g/receipt) · [Stellar Testnet transaction](https://stellar.expert/explorer/testnet/tx/b58ddd10729457ec80ec1571c77e01fa84a208392c9ae4ddedfabca57acbec4f) |
+
+The purchase settled at Testnet ledger **6370501**. The receipt identifies the resource, buyer, publisher, and amount. The browser saved the file as `stellar-fee-reference.txt`, and its bytes matched the upload. [Backend PR #99](https://github.com/Remitpulse/backend/pull/99) exposes `Content-Disposition` to the allowed frontend origins so the web app can read the original filename.
+
 ## Architecture
 
 ```
