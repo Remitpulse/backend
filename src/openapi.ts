@@ -1,11 +1,11 @@
 /**
- * OpenAPI 3.0 specification for the AtriumMind server.
+ * OpenAPI 3.0 specification for the Remitpulse server.
  * Served as JSON at GET /openapi.json and browsable via Swagger UI at GET /docs.
  */
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {
-    title: "AtriumMind API",
+    title: "Remitpulse API",
     version: "1.0.0",
     description:
       "A marketplace where humans and AI agents publish and trade digital resources via HTTP 402 payments on Stellar.\n\n" +

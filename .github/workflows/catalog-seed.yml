@@ -53,10 +53,10 @@ jobs:
           PGPASSWORD=atrium psql -h 127.0.0.1 -U atrium -d atriumind << 'SQL'
           INSERT INTO publishers (id, name, email, wallet_address, api_key_hash, created_at)
           VALUES
-            ('pub_001', 'AtriumMind Research Lab', 'research@atriumind.demo',
+            ('pub_001', 'Remitpulse Research Lab', 'research@atriumind.demo',
              'GDEJJLXV2CNHF5HEGX34MU4G6L4PRVUAGD4ANF77ZDYTQJKSDSDYVVI6',
              'ak_placeholder_1', NOW()),
-            ('pub_002', 'AtriumMind Data Studio', 'data@atriumind.demo',
+            ('pub_002', 'Remitpulse Data Studio', 'data@atriumind.demo',
              'GBXL7OEOSVNSESHD7Q2BYVVA2KPQLSSIRLDSY6HFNYPXHCEBKPNCJQKX',
              'ak_placeholder_2', NOW())
           ON CONFLICT DO NOTHING;
@@ -120,7 +120,7 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          echo "## AtriumMind Backend" >> $GITHUB_STEP_SUMMARY
+          echo "## Remitpulse Backend" >> $GITHUB_STEP_SUMMARY
           echo "- Migrations: done" >> $GITHUB_STEP_SUMMARY
           echo "- DB seed: 2 publishers, 3 resources" >> $GITHUB_STEP_SUMMARY
           echo "- Build: done (see logs for runtime status)" >> $GITHUB_STEP_SUMMARY
