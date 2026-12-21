@@ -34,7 +34,7 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Type check
-        run: npx tsc --noEmit || true
+        run: npm run typecheck
 
       - name: Unit tests
         env:
@@ -55,7 +55,7 @@ jobs:
           SUPABASE_STORAGE_BUCKET:         resources
           OPENROUTER_API_KEY:              placeholder
           FACILITATOR_URL:                 https://www.x402.org/facilitator
-        run: npm test -- --reporter=verbose || true
+        run: npm test -- --reporter=verbose
 
   build:
     name: Build

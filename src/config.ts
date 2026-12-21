@@ -164,7 +164,7 @@ if (networkIssues.length > 0) {
     "inconsistent Stellar network configuration",
   );
   for (const issue of networkIssues) {
-    rootLogger.error({ field: issue.field }, issue.message);
+    rootLogger.error(issue);
   }
   process.exit(1);
 }
