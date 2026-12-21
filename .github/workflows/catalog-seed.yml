@@ -34,7 +34,7 @@ jobs:
       VAULT_REGISTRY_CONTRACT_ID: CBQEIMSRPSRKJJHGOELZTP3CISZVHZ6WPKZTWJMYZXHFXPGHHWFQBD4H
       REGISTRY_CONTRACT_ID: CBQEIMSRPSRKJJHGOELZTP3CISZVHZ6WPKZTWJMYZXHFXPGHHWFQBD4H
       OPENROUTER_API_KEY: placeholder_not_used_for_catalog
-      ADMIN_API_KEY: atrium-admin-2025-xK9mP3nQ8rL2vB7s
+      ADMIN_API_KEY: seed-run-${{ github.run_id }}-${{ github.run_attempt }}
       ALLOWED_ORIGINS: "*"
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
             print(f'  {r.get(\"title\",\"?\")} @ {r.get(\"price\",\"?\")} USDC')
             "
             echo "=== /admin/stats ==="
-            curl -s http://localhost:3000/admin/stats -H 'X-Admin-Key: atrium-admin-2025-xK9mP3nQ8rL2vB7s'
+            curl -s http://localhost:3000/admin/stats -H "X-Admin-Key: $ADMIN_API_KEY"
             echo "::notice::Backend running - catalog verified"
           else
             echo "Server not responding on :3000"

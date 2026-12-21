@@ -43,7 +43,7 @@ router.get("/admin/stats", adminAuth, async (_req, res) => {
 
 /** POST /admin/delist/:id */
 router.post("/admin/delist/:id", adminAuth, async (req, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   try {
     await db.update(resources).set({ listed: false }).where(eq(resources.id, id));
     log.warn({ resourceId: id, event: "admin_delist" });
