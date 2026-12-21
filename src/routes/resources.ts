@@ -178,7 +178,7 @@ router.get("/resources", async (req, res) => {
     ]);
   } catch (err: any) {
     getLogger().error({ err, event: "catalog_error" }, "catalog query failed");
-    res.status(500).json({ error: err.message, code: err.code, detail: err.detail, hint: err.hint });
+    res.status(500).json({ error: "Could not load the catalog" });
     return;
   }
 
