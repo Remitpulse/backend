@@ -6,6 +6,7 @@
     <img src="https://img.shields.io/badge/Node.js-20-green" alt="Node.js">
     <img src="https://img.shields.io/badge/TypeScript-5-blue" alt="TypeScript">
     <img src="https://img.shields.io/badge/Stellar-x402-7D00FF" alt="Stellar">
+    <img src="https://img.shields.io/badge/network-Testnet-blue" alt="Testnet">
     <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
   </p>
 </div>
