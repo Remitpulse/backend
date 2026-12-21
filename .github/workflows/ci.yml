@@ -36,6 +36,15 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Verify fresh database migrations
+        env:
+          DATABASE_URL: postgres://remitpulse:remitpulse@localhost:5432/remitpulse_test
+        run: |
+          npm run db:migrate
+          npm exec -- tsx scripts/check-migrations.ts
+          npm run db:migrate
+          npm exec -- tsx scripts/check-migrations.ts
+
       - name: Unit tests
         env:
           DATABASE_URL:                    postgres://remitpulse:remitpulse@localhost:5432/remitpulse_test
