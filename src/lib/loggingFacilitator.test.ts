@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockVerify = vi.fn();
 const mockSettle = vi.fn();
+const mockSetVerifiedPaymentPayer = vi.fn();
 
 vi.mock("@x402/core/server", () => ({
   HTTPFacilitatorClient: class {
@@ -14,6 +15,7 @@ vi.mock("@x402/core/server", () => ({
 }));
 
 vi.mock("./logger.js", () => ({
+  setVerifiedPaymentPayer: mockSetVerifiedPaymentPayer,
   getLogger: () => ({
     info: vi.fn(),
     error: vi.fn(),
@@ -25,10 +27,11 @@ describe("createLoggingFacilitatorClient", () => {
   beforeEach(() => {
     mockVerify.mockReset();
     mockSettle.mockReset();
+    mockSetVerifiedPaymentPayer.mockReset();
   });
 
   it("logs verify outcomes", async () => {
-    mockVerify.mockResolvedValue({ isValid: true });
+    mockVerify.mockResolvedValue({ isValid: true, payer: "verified-wallet" });
     const { createLoggingFacilitatorClient } = await import("./loggingFacilitator.js");
     const client = createLoggingFacilitatorClient("https://facilitator.test");
 
@@ -38,6 +41,20 @@ describe("createLoggingFacilitatorClient", () => {
     );
 
     expect(mockVerify).toHaveBeenCalled();
+    expect(mockSetVerifiedPaymentPayer).toHaveBeenCalledWith("verified-wallet");
+  });
+
+  it("does not record a payer from a rejected payment", async () => {
+    mockVerify.mockResolvedValue({ isValid: false, payer: "unverified-wallet" });
+    const { createLoggingFacilitatorClient } = await import("./loggingFacilitator.js");
+    const client = createLoggingFacilitatorClient("https://facilitator.test");
+
+    await client.verify(
+      {} as PaymentPayload,
+      { network: "stellar:testnet" } as unknown as PaymentRequirements,
+    );
+
+    expect(mockSetVerifiedPaymentPayer).not.toHaveBeenCalled();
   });
 
   it("logs settle outcomes", async () => {

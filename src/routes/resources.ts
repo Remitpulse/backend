@@ -30,7 +30,7 @@ import { db } from "../db/client.js";
 import { payments, resources } from "../db/schema.js";
 import { eq } from "drizzle-orm";
 import { config } from "../config.js";
-import { getLogger } from "../lib/logger.js";
+import { getLogger, getVerifiedPaymentPayer } from "../lib/logger.js";
 import { publishIpRateLimit, publishWalletRateLimit } from "../middleware/rateLimiters.js";
 import { getIdempotencyStore, idempotencyCacheKey } from "../lib/idempotency.js";
 import { buildRegistrationFailureGuidance, explorerTxUrl } from "../lib/registrationGuidance.js";
@@ -248,10 +248,11 @@ router.get("/resources/:id/thumbnail", async (req, res) => {
 router.get("/resources/:id", dynamicPaywall, async (req, res) => {
   const resource = (req as any).resource;
 
-  // Record payment — best-effort payer extraction, never blocks delivery
-  let payerAddress = "unknown";
+  // Prefer the facilitator-verified payer. Older clients may use X-Payment.
+  const verifiedPayer = getVerifiedPaymentPayer();
+  let payerAddress = verifiedPayer ?? "unknown";
   const paymentHeader = req.headers["x-payment"];
-  if (paymentHeader && typeof paymentHeader === "string") {
+  if (!verifiedPayer && !req.headers["payment-signature"] && typeof paymentHeader === "string") {
     const { payer, parseError } = parsePayerFromXPayment(paymentHeader);
     if (payer) {
       payerAddress = payer;

@@ -100,16 +100,17 @@ export async function buildRegisterTx(
   priceUsdc: string,
   metadata: string,
 ): Promise<string> {
-  const tx = await (registryClient as any).register(
-    {
-      creator,
-      id,
-      price: usdcToStroops(priceUsdc),
-      metadata,
-      tags: [],
-    },
-    { simulate: false },
-  );
+  const creatorClient = new Client({
+    ...registryClient.options,
+    publicKey: creator,
+  });
+  const tx = await creatorClient.register({
+    creator,
+    id,
+    price: usdcToStroops(priceUsdc),
+    metadata,
+    tags: [],
+  });
   return tx.toXDR();
 }
 
