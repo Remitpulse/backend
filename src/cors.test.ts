@@ -36,6 +36,7 @@ describe("createCorsOptions", () => {
     const options = createCorsOptions();
     expect(options.allowedHeaders).toEqual([...X402_ALLOWED_HEADERS]);
     expect(options.exposedHeaders).toEqual([...X402_EXPOSED_HEADERS]);
+    expect(options.exposedHeaders).toContain("Content-Disposition");
   });
 
   it("rejects unlisted origins in production", async () => {

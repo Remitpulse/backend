@@ -23,6 +23,7 @@ export const X402_EXPOSED_HEADERS = [
   "X-Payment-Id",
   "X-Payment-Amount",
   "X-Payment-Recipient",
+  "Content-Disposition",
 ] as const;
 
 export function parseAllowedOrigins(raw: string | undefined, fallback: string): string[] {
