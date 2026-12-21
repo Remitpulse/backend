@@ -1,5 +1,0 @@
-dist
-node_modules
-coverage
-openapi.json
-prisma/migrations
