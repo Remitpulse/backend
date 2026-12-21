@@ -14,8 +14,8 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: atrium
-          POSTGRES_PASSWORD: atrium
+          POSTGRES_USER: remitpulse
+          POSTGRES_PASSWORD: remitpulse
           POSTGRES_DB: remitpulse_test
         ports: ["5432:5432"]
         options: >-
@@ -38,7 +38,7 @@ jobs:
 
       - name: Unit tests
         env:
-          DATABASE_URL:                    postgres://atrium:atrium@localhost:5432/remitpulse_test
+          DATABASE_URL:                    postgres://remitpulse:remitpulse@localhost:5432/remitpulse_test
           NODE_ENV:                        test
           STELLAR_NETWORK:                 testnet
           NETWORK:                         testnet

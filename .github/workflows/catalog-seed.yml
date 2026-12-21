@@ -10,8 +10,8 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: atrium
-          POSTGRES_PASSWORD: atrium
+          POSTGRES_USER: remitpulse
+          POSTGRES_PASSWORD: remitpulse
           POSTGRES_DB: remitpulse
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
@@ -19,7 +19,7 @@ jobs:
       NODE_ENV: test
       PORT: 3000
       BASE_URL: http://localhost:3000
-      DATABASE_URL: postgres://atrium:atrium@localhost:5432/remitpulse
+      DATABASE_URL: postgres://remitpulse:remitpulse@localhost:5432/remitpulse
       SUPABASE_URL: https://placeholder.supabase.co
       SUPABASE_SERVICE_KEY: placeholder_key_for_testnet_ci
       SUPABASE_STORAGE_BUCKET: resources
@@ -46,11 +46,11 @@ jobs:
       - name: Run SQL migrations
         run: |
           for f in $(ls drizzle/*.sql | sort); do
-            PGPASSWORD=atrium psql -h 127.0.0.1 -U atrium -d remitpulse -f "$f" 2>&1 | tail -1 || true
+            PGPASSWORD=remitpulse psql -h 127.0.0.1 -U remitpulse -d remitpulse -f "$f" 2>&1 | tail -1 || true
           done
       - name: Seed via SQL
         run: |
-          PGPASSWORD=atrium psql -h 127.0.0.1 -U atrium -d remitpulse << 'SQL'
+          PGPASSWORD=remitpulse psql -h 127.0.0.1 -U remitpulse -d remitpulse << 'SQL'
           INSERT INTO publishers (id, name, email, wallet_address, api_key_hash, created_at)
           VALUES
             ('pub_001', 'Remitpulse Research Lab', 'research@remitpulse.demo',
