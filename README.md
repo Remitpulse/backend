@@ -147,6 +147,7 @@ Pull requests to `main` run a type check, tests, a build and a dependency scan.
 |---|---|
 | [Remitpulse-frontend](https://github.com/Remitpulse/frontend) | React UI |
 | [Remitpulse-contracts](https://github.com/Remitpulse/contracts) | Soroban contracts |
+| [Remitpulse-deploy](https://github.com/Remitpulse/deploy) | Deployment runbook and scripts |
 
 ## License
 
