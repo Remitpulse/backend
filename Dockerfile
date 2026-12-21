@@ -4,9 +4,9 @@ WORKDIR /app
 # Node 22 + supabase realtime disabled: 1783293543
 COPY . .
 RUN npm install --legacy-peer-deps
-RUN mkdir -p node_modules/@atriumind && \
-    rm -rf node_modules/@atriumind/registry-client && \
-    cp -r packages/registry-client node_modules/@atriumind/registry-client
+RUN mkdir -p node_modules/@remitpulse && \
+    rm -rf node_modules/@remitpulse/registry-client && \
+    cp -r packages/registry-client node_modules/@remitpulse/registry-client
 RUN rm -rf dist && npm run build
 RUN addgroup -S atrium && adduser -S atrium -G atrium
 USER atrium

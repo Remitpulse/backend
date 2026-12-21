@@ -86,8 +86,8 @@ pnpm build && pnpm start
 
 ```bash
 # Single container
-docker build -t atriumind-backend .
-docker run --env-file .env -p 3000:3000 atriumind-backend
+docker build -t remitpulse-backend .
+docker run --env-file .env -p 3000:3000 remitpulse-backend
 
 # Full stack (API + Postgres)
 docker compose up

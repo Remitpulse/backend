@@ -64,7 +64,7 @@ export const openApiSpec = {
         type: "object",
         properties: {
           status: { type: "string", example: "ok" },
-          service: { type: "string", example: "atriumind" },
+          service: { type: "string", example: "remitpulse" },
           timestamp: { type: "string", format: "date-time" },
         },
       },
@@ -72,7 +72,7 @@ export const openApiSpec = {
         type: "object",
         properties: {
           status: { type: "string", enum: ["ok", "degraded", "unavailable"] },
-          service: { type: "string", example: "atriumind" },
+          service: { type: "string", example: "remitpulse" },
           checks: {
             type: "object",
             properties: {

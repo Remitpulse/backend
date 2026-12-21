@@ -1,5 +1,5 @@
 {
-  "name": "@atriumind/server",
+  "name": "@remitpulse/server",
   "version": "1.0.0",
   "type": "module",
   "description": "A marketplace where humans and AI agents publish and trade digital resources via HTTP 402 payments on Stellar",
@@ -18,7 +18,7 @@
     "reconcile": "tsx scripts/reconcile.ts",
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
-    "postinstall": "node -e \"const fs=require(\"fs\");fs.mkdirSync(\"node_modules/@atriumind\",{recursive:true});if(!fs.existsSync(\"node_modules/@atriumind/registry-client\"))fs.symlinkSync(process.cwd()+\"/packages/registry-client\",\"node_modules/@atriumind/registry-client\")\" || true"
+    "postinstall": "node -e \"const fs=require(\"fs\");fs.mkdirSync(\"node_modules/@remitpulse\",{recursive:true});if(!fs.existsSync(\"node_modules/@remitpulse/registry-client\"))fs.symlinkSync(process.cwd()+\"/packages/registry-client\",\"node_modules/@remitpulse/registry-client\")\" || true"
   },
   "keywords": [
     "x402",

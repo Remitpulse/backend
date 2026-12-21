@@ -1,4 +1,4 @@
-// Inlined from @atriumind/registry-client
+// Inlined from @remitpulse/registry-client
 const NETWORKS = {
   testnet: { explorerNetwork: "testnet" },
   mainnet: { explorerNetwork: "public" },

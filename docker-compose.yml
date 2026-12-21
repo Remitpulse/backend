@@ -24,7 +24,7 @@ services:
     environment:
       POSTGRES_USER:     atrium
       POSTGRES_PASSWORD: atrium
-      POSTGRES_DB:       atriumind
+      POSTGRES_DB:       remitpulse
     ports:
       - "5432:5432"
     volumes:
