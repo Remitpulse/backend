@@ -29,7 +29,7 @@ const pageCache = createTtlCache<unknown>({
 // Drop cached reads affected by a write. The catalog (the listed set) and every
 // per-filter response are invalidated, since any write can change any filtered
 // view; the specific resource's preview is dropped too when known.
-function invalidateReads(resourceId?: string): void {
+export function invalidateReads(resourceId?: string): void {
   readCache.delete(CATALOG_KEY);
   pageCache.clear();
   if (resourceId) readCache.delete(metaKey(resourceId));
@@ -191,11 +191,15 @@ async function queryCatalog() {
       verificationStatus: resources.verificationStatus,
       publisherName: publishers.name,
       walletAddress: resources.walletAddress,
+      onchainStatus: resources.onchainStatus,
+      onchainTxHash: resources.onchainTxHash,
       createdAt: resources.createdAt,
     })
     .from(resources)
     .innerJoin(publishers, eq(resources.publisherId, publishers.id))
-    .where(eq(resources.listed, true))
+    // Unregistered resources cannot be bought, and publishing their IDs early
+    // would let someone else register them on-chain first.
+    .where(and(eq(resources.listed, true), eq(resources.onchainStatus, "registered")))
     .orderBy(desc(resources.createdAt));
 }
 

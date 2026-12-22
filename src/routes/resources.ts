@@ -24,11 +24,14 @@ import {
   getVerificationDetails,
   delistResource,
   getResourceById,
+  invalidateReads,
 } from "../services/resourceService.js";
 import { downloadFile } from "../storage/supabaseStorage.js";
 import { db } from "../db/client.js";
 import { payments, resources } from "../db/schema.js";
 import { eq } from "drizzle-orm";
+import { forgetOnChainPrice } from "../lib/stellarRegistry.js";
+import { checkRegistration } from "../services/registrySync.js";
 import { config } from "../config.js";
 import { getLogger, getVerifiedPaymentPayer } from "../lib/logger.js";
 import { publishIpRateLimit, publishWalletRateLimit } from "../middleware/rateLimiters.js";
@@ -424,6 +427,30 @@ router.post(
 
     const { signedXdr } = req.body;
 
+    // The ID may already be on-chain, from an attempt that timed out or because
+    // someone else took it.
+    const existing = await checkRegistration(resource).catch(() => "missing" as const);
+    if (existing === "wrong_owner") {
+      res.status(409).json({
+        error: "This resource's ID is registered on-chain to a different wallet",
+        nextSteps: ["Publish the resource again to get a new ID, then register that one."],
+      });
+      return;
+    }
+    if (existing === "registered") {
+      await db
+        .update(resources)
+        .set({ onchainStatus: "registered" })
+        .where(eq(resources.id, resourceId));
+      invalidateReads(resourceId);
+      res.json({
+        id: resourceId,
+        onchainStatus: "registered",
+        txHash: resource.onchainTxHash ?? undefined,
+      });
+      return;
+    }
+
     await db
       .update(resources)
       .set({ onchainStatus: "pending" })
@@ -444,11 +471,29 @@ router.post(
             },
             "on-chain resource registration succeeded",
           );
+
+          // A confirmed transaction is not enough: it must have registered this
+          // resource to this wallet.
+          const check = await checkRegistration(resource).catch(() => "missing" as const);
+          if (check === "wrong_owner") {
+            throw new Error("The resource was registered to a different wallet");
+          }
+          if (check === "missing") {
+            // Not readable yet. The background worker settles it.
+            res.status(202).json({
+              id: resourceId,
+              onchainStatus: "pending",
+              txHash: result.txHash,
+            });
+            return;
+          }
+
           const [updated] = await db
             .update(resources)
             .set({ onchainStatus: "registered", onchainTxHash: result.txHash })
             .where(eq(resources.id, resourceId))
             .returning();
+          invalidateReads(resourceId);
 
           res.json({
             id: updated.id,
@@ -646,6 +691,8 @@ router.post(
       .set({ price })
       .where(eq(resources.id, resourceId))
       .returning();
+    forgetOnChainPrice(resourceId);
+    invalidateReads(resourceId);
 
     res.json({ id: updated.id, price: updated.price, status: "confirmed" });
   },
@@ -735,6 +782,8 @@ router.post(
       .set({ walletAddress: newCreator })
       .where(eq(resources.id, resourceId))
       .returning();
+    forgetOnChainPrice(resourceId);
+    invalidateReads(resourceId);
 
     res.json({ id: updated.id, newCreator: updated.walletAddress, status: "confirmed" });
   },
