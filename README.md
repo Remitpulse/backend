@@ -3,7 +3,7 @@
   <p><strong>Express API server for the Remitpulse knowledge vault marketplace</strong></p>
   <p>
     <a href="https://github.com/Remitpulse/backend/actions"><img src="https://github.com/Remitpulse/backend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <img src="https://img.shields.io/badge/Node.js-20-green" alt="Node.js">
+    <img src="https://img.shields.io/badge/Node.js-26-green" alt="Node.js">
     <img src="https://img.shields.io/badge/TypeScript-5-blue" alt="TypeScript">
     <img src="https://img.shields.io/badge/Stellar-x402-7D00FF" alt="Stellar">
     <img src="https://img.shields.io/badge/network-Testnet-blue" alt="Testnet">
