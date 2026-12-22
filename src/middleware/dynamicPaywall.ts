@@ -6,7 +6,6 @@ import { resources } from "../db/schema.js";
 import type { RoutesConfig } from "@x402/core/server";
 import { getLogger } from "../lib/logger.js";
 import { network, sharedX402ResourceServer } from "../lib/x402.js";
-import { getResource } from "../services/registryClient.js";
 import { getOnChainPrice, normalizeUsdcPrice } from "../lib/stellarRegistry.js";
 
 // Cache middleware instances by resource ID to avoid re-creating on every request
@@ -86,30 +85,33 @@ export async function dynamicPaywall(req: Request, res: Response, next: NextFunc
     return;
   }
 
+  // Never send money to an address the on-chain record does not name as owner.
+  if (onChainCreator !== resource.walletAddress) {
+    getLogger().error(
+      {
+        event: "paywall_owner_mismatch",
+        resourceId,
+        publisherWallet: resource.walletAddress,
+        onChainCreator,
+      },
+      "payment address does not match the on-chain owner; sale refused",
+    );
+    res.status(409).json({
+      error: "owner_mismatch",
+      message: "This resource's ownership could not be confirmed, so it cannot be sold right now.",
+      resourceId,
+    });
+    return;
+  }
+
   // Attach resource to request for the delivery handler
   (req as any).resource = resource;
 
-  // Try to get on-chain price if resource is registered
-  let finalPrice = resource.price;
-  if (resource.onchainStatus === "registered") {
-    try {
-      const onchainResource = await getResource(resourceId);
-      if (onchainResource) {
-        // Convert from stroops (7 decimals) to USDC string
-        const onchainPriceUsdc = (Number(onchainResource.price) / 10_000_000).toString();
-        finalPrice = onchainPriceUsdc;
-      }
-    } catch (error) {
-      getLogger().warn(
-        { event: "paywall_onchain_price_fallback", resourceId, err: error },
-        "failed to fetch on-chain price; using database price",
-      );
-      // Fall back to database price
-    }
-  }
+  // The database price was checked against the chain above, so they are equal.
+  const finalPrice = resource.price;
 
-  // Check cache with final price as part of cache key
-  const cacheKey = `${resourceId}:${finalPrice}`;
+  // The cached handler fixes price and recipient, so both are part of the key
+  const cacheKey = `${resourceId}:${finalPrice}:${resource.walletAddress}`;
   const cached = middlewareCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.mw(req, res, next);
@@ -131,7 +133,7 @@ export async function dynamicPaywall(req: Request, res: Response, next: NextFunc
 
   const mw = paymentMiddleware(routes, sharedX402ResourceServer);
 
-  // Cache it with the final price key
+  // Cache it under that key
   middlewareCache.set(cacheKey, {
     mw,
     expiresAt: Date.now() + CACHE_TTL_MS,

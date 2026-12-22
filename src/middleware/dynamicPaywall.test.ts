@@ -206,6 +206,24 @@ describe("dynamicPaywall middleware", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it("refuses the sale when the on-chain owner is someone else", async () => {
+    const dbMock = makeDbSelect(listedResource({ id: "r5", price: "1.00" }));
+    const { db } = await import("../db/client.js");
+    const { dynamicPaywall } = await import("./dynamicPaywall.js");
+    (db as any).select = dbMock.select;
+    mockGetOnChainPrice.mockResolvedValue({ price: "1.0000000", creator: "GATTACKER" });
+    mockNormalizeUsdcPrice.mockReturnValue("1.0000000");
+
+    const res = createResponse();
+    const next = createNext();
+    await dynamicPaywall(createRequest("r5"), res, next);
+
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ error: "owner_mismatch" }));
+    expect(mockPaymentMiddleware).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it("delegates to payment middleware when prices match", async () => {
     const resource = listedResource({ id: "r4", price: "0.50", onchainStatus: "none" });
     const dbMock = makeDbSelect(resource);
