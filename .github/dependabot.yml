@@ -20,3 +20,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # Stay on the same major version as the hosted database.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

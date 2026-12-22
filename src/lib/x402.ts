@@ -6,7 +6,10 @@ import { createLoggingFacilitatorClient } from "./loggingFacilitator.js";
 
 export const network = config.NETWORK as Network;
 
-export const facilitatorClient = createLoggingFacilitatorClient(config.FACILITATOR_URL);
+export const facilitatorClient = createLoggingFacilitatorClient(
+  config.FACILITATOR_URL,
+  config.FACILITATOR_API_KEY,
+);
 
 export const sharedX402ResourceServer = new x402ResourceServer(facilitatorClient).register(
   network,

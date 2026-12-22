@@ -14,7 +14,8 @@ const NETWORK_PRESETS = {
   mainnet: {
     x402Network: "stellar:pubnet",
     networkPassphrase: "Public Global Stellar Network ; September 2015",
-    sorobanRpcUrl: "https://soroban.stellar.org",
+    // Stellar runs no public mainnet RPC, so a provider must be configured.
+    sorobanRpcUrl: undefined,
     horizonUrl: "https://horizon.stellar.org",
     usdcSacContractId: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
   },
@@ -37,10 +38,8 @@ function applyNetworkEnvDefaults(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   };
 }
 
-function validateNetworkConfig(_input: Record<string, unknown>): string[] {
-  return []; // Network validation is handled via env var schema below
-}
 import { rootLogger } from "./lib/logger.js";
+import { findNetworkIssues } from "./lib/networkCheck.js";
 
 const envWithDefaults = applyNetworkEnvDefaults(process.env);
 
@@ -55,6 +54,12 @@ const envSchema = z.object({
   STELLAR_NETWORK: z.enum(["testnet", "mainnet"]).default("testnet"),
   NETWORK: z.string().min(1),
   FACILITATOR_URL: z.string().default("https://www.x402.org/facilitator"),
+  // Sent as a bearer token to the payment service. Mainnet services need one.
+  FACILITATOR_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
   PAY_TO: z.string().min(1, "PAY_TO (platform wallet address) is required"),
   AGENT_SECRET_KEY: z.string().min(1, "AGENT_SECRET_KEY (platform agent secret) is required"),
   USDC_CONTRACT_ID: z.string().min(1),
@@ -150,12 +155,13 @@ if (!parsed.success) {
 }
 
 const stellarNetwork = resolveStellarNetwork(parsed.data.STELLAR_NETWORK);
-const networkIssues = validateNetworkConfig({
+const networkIssues = findNetworkIssues({
   stellarNetwork,
   x402Network: parsed.data.NETWORK,
   sorobanRpcUrl: parsed.data.SOROBAN_RPC_URL,
   usdcSacContractId: parsed.data.USDC_CONTRACT_ID,
-  registryContractId: parsed.data.VAULT_REGISTRY_CONTRACT_ID,
+  facilitatorUrl: parsed.data.FACILITATOR_URL,
+  facilitatorApiKey: parsed.data.FACILITATOR_API_KEY,
 });
 
 if (networkIssues.length > 0) {

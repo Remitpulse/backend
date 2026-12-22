@@ -39,8 +39,19 @@ function summarizeSettle(result: SettleResponse): Record<string, unknown> {
 /**
  * HTTPFacilitatorClient wrapper that logs verify/settle outcomes with the active request id.
  */
-export function createLoggingFacilitatorClient(url: string): HTTPFacilitatorClient {
-  const inner = new HTTPFacilitatorClient({ url });
+export function createLoggingFacilitatorClient(
+  url: string,
+  apiKey?: string,
+): HTTPFacilitatorClient {
+  const inner = new HTTPFacilitatorClient({
+    url,
+    ...(apiKey && {
+      createAuthHeaders: async () => {
+        const headers = { Authorization: `Bearer ${apiKey}` };
+        return { verify: headers, settle: headers, supported: headers };
+      },
+    }),
+  });
 
   return {
     url: inner.url,
