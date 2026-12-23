@@ -1,16 +1,12 @@
 import { and, eq, lt, sql } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { resources } from "../db/schema.js";
-import {
-  NETWORK_PASSPHRASE,
-  registryClient,
-  registryKeypair,
-  resourceExists,
-} from "../services/registryClient.js";
+import { checkRegistration } from "../services/registrySync.js";
+import { invalidateReads } from "../services/resourceService.js";
 import { getLogger } from "../lib/logger.js";
 
 const WORKER_INTERVAL_MS = 60_000;
-const MAX_RETRY_ATTEMPTS = 3;
+const MAX_CHECKS = 3;
 
 const retryCounts = new Map<string, number>();
 
@@ -58,101 +54,36 @@ async function tick(): Promise<void> {
   }
 }
 
-async function retryResource(resource: typeof resources.$inferSelect): Promise<void> {
+/**
+ * Settles a registration that never got a final answer. Only the creator can
+ * sign one, so this checks the outcome and hands it back for a retry if nothing
+ * arrived; it never registers on the creator's behalf.
+ */
+export async function retryResource(resource: typeof resources.$inferSelect): Promise<void> {
   const log = getLogger().child({ resourceId: resource.id });
 
   try {
-    const exists = await resourceExists(resource.id);
-    if (exists) {
-      log.info(
-        { event: "retry_already_registered" },
-        "resource already registered on-chain; updating DB",
-      );
-      await db
-        .update(resources)
-        .set({ onchainStatus: "registered" })
-        .where(eq(resources.id, resource.id));
-      retryCounts.delete(resource.id);
-      return;
+    const outcome = await checkRegistration(resource);
+    let status: "registered" | "failed";
+
+    if (outcome === "missing") {
+      const attempts = (retryCounts.get(resource.id) ?? 0) + 1;
+      retryCounts.set(resource.id, attempts);
+      if (attempts < MAX_CHECKS) return;
+      status = "failed";
+    } else {
+      status = outcome === "registered" ? "registered" : "failed";
     }
-
-    const attempts = (retryCounts.get(resource.id) ?? 0) + 1;
-    retryCounts.set(resource.id, attempts);
-
-    if (attempts > MAX_RETRY_ATTEMPTS) {
-      log.warn(
-        { event: "retry_exhausted", attempts: attempts - 1 },
-        "max retry attempts exhausted; marking as failed",
-      );
-      await db
-        .update(resources)
-        .set({ onchainStatus: "failed" })
-        .where(eq(resources.id, resource.id));
-      retryCounts.delete(resource.id);
-      return;
-    }
-
-    log.info(
-      { event: "retry_attempt", attempt: attempts, maxAttempts: MAX_RETRY_ATTEMPTS },
-      "re-attempting on-chain registration",
-    );
-
-    const priceStroops = Math.round(parseFloat(resource.price) * 10_000_000);
-    const metadata = JSON.stringify({
-      title: resource.title,
-      description: resource.description ?? "",
-      contentHash: resource.contentHash,
-    });
-
-    const tx = await registryClient.register({
-      creator: registryKeypair.publicKey(),
-      id: resource.id,
-      price: BigInt(priceStroops),
-      metadata,
-      tags: [],
-    });
-
-    const { Transaction } = await import("@stellar/stellar-sdk");
-    const sent = await tx.signAndSend({
-      signTransaction: async (xdr: string) => {
-        const stellarTx = new Transaction(xdr, NETWORK_PASSPHRASE);
-        stellarTx.sign(registryKeypair);
-        return { signedTxXdr: stellarTx.toXDR() };
-      },
-    });
-    const txHash = sent?.sendTransactionResponse?.hash ?? "";
 
     await db
       .update(resources)
-      .set({
-        onchainStatus: "registered",
-        ...(txHash ? { onchainTxHash: txHash } : {}),
-      })
+      .set({ onchainStatus: status })
       .where(eq(resources.id, resource.id));
-
+    invalidateReads(resource.id);
     retryCounts.delete(resource.id);
-    log.info(
-      { event: "retry_success", txHash: txHash || undefined },
-      "on-chain registration retry succeeded",
-    );
-  } catch (err: any) {
-    log.error(
-      { event: "retry_error", err: err?.message ?? String(err) },
-      "on-chain registration retry failed",
-    );
-
-    const attempts = retryCounts.get(resource.id) ?? 1;
-    if (attempts > MAX_RETRY_ATTEMPTS) {
-      log.warn(
-        { event: "retry_exhausted_on_error", attempts: attempts - 1 },
-        "max retry attempts exhausted after error; marking as failed",
-      );
-      await db
-        .update(resources)
-        .set({ onchainStatus: "failed" })
-        .where(eq(resources.id, resource.id));
-      retryCounts.delete(resource.id);
-    }
+    log.info({ event: "pending_settled", outcome, status }, "pending registration settled");
+  } catch (err) {
+    // Usually the RPC being unavailable: leave it pending and look again later.
+    log.error({ event: "pending_check_error", err }, "could not check pending registration");
   }
 }
-

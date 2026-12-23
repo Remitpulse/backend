@@ -51,6 +51,11 @@ export function createCache(): PriceCache {
 
 const defaultCache = createCache();
 
+/** Drop the cached record after a write, so the next sale reads fresh data. */
+export function forgetOnChainPrice(resourceId: string): void {
+  defaultCache.delete(resourceId);
+}
+
 export function stroopsToUsdc(stroops: bigint): string {
   const negative = stroops < 0n;
   const abs = negative ? -stroops : stroops;
