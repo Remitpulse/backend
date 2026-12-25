@@ -44,7 +44,7 @@
     "@paralleldrive/cuid2": "^3.3.0",
     "@sentry/node": "^11.28.0",
     "@stellar/stellar-sdk": "^17.5.0",
-    "@supabase/supabase-js": "^2.101.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@x402/core": "^2.9.0",
     "@x402/express": "^2.9.0",
     "@x402/fetch": "^2.9.0",
