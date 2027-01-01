@@ -57,7 +57,7 @@
     "express-rate-limit": "^8.5.2",
     "helmet": "^9.0.0",
     "multer": "^2.2.0",
-    "openai": "^7.79.0",
+    "openai": "^7.82.1",
     "pino": "^10.4.0",
     "postgres": "^4.3.0",
     "prom-client": "^15.1.3",
